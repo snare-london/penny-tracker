@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2C5E63" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Penny's Domperidone Tracker</title>
+  <style>
+    :root {
+      --teal-dark: #2C5E63;
+      --teal-med: #4A7C82;
+      --teal-light: #EBF2F2;
+      --plum: #5C4B68;
+      --plum-light: #F2EFF5;
+      --slate: #3B6978;
+      --slate-light: #EDF3F5;
+      --bg: #F4F7F7;
+      --surface: #FFFFFF;
+      --border: #CBD6D7;
+      --text: #1F2D2F;
+      --muted: #5A6B6D;
+      --green-bg: #E2F0E6;
+      --green-tx: #1E5B32;
+      --amber-bg: #FDF1DC;
+      --amber-tx: #8A5A00;
+      --red-bg: #F9E2E2;
+      --red-tx: #8C2626;
+      --shadow: 0 2px 8px rgba(31, 45, 47, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--teal-dark), var(--slate));
+      color: #FFFFFF;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .app-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #DCE7E8;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      color: #FFFFFF;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #A7F3D0;
+      display: inline-block;
+    }
+    .sync-dot.pending { background: #FCD34D; }
+    .sync-dot.offline { background: #FCA5A5; }
+
+    /* Container */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Section labels */
+    .section-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .badge-before { background: var(--slate-light); color: var(--slate); }
+    .badge-after { background: var(--plum-light); color: var(--plum); }
+    .badge-teal { background: var(--teal-light); color: var(--teal-dark); }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 14px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal-dark);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Segmented Yes/No Buttons */
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .toggle-group.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .toggle-btn {
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .toggle-btn.selected {
+      background: var(--teal-dark);
+      color: #FFFFFF;
+      border-color: var(--teal-dark);
+    }
+
+    /* 0-5 Rating Selector */
+    .rating-row {
+      margin-bottom: 12px;
+    }
+    .rating-row:last-child {
+      margin-bottom: 0;
+    }
+    .rating-label-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .rating-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .rating-val-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .rate-btn {
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .rate-btn.active-low {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      border-color: #7BB98E;
+    }
+    .rate-btn.active-mid {
+      background: var(--amber-bg);
+      color: var(--amber-tx);
+      border-color: #E0B25A;
+    }
+    .rate-btn.active-high {
+      background: var(--red-bg);
+      color: var(--red-tx);
+      border-color: #D48585;
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+    .btn:active {
+      transform: scale(0.99);
+    }
+    .btn-primary {
+      background: var(--teal-dark);
+      color: #FFFFFF;
+    }
+    .btn-secondary {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red-tx);
+      border: 1px solid #E5B9B9;
+    }
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Chip Selectors (Side effects) */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.selected {
+      background: var(--plum);
+      color: #FFFFFF;
+      border-color: var(--plum);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .kpi-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--teal-dark);
+      line-height: 1.1;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Summary Table */
+    .sum-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .sum-table th, .sum-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .sum-table th:first-child, .sum-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+    .sum-table th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* Log Entry List */
+    .entry-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      background: #FAFCFC;
+    }
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+    .entry-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .entry-scores {
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .score-tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-weight: 600;
+    }
+    .score-tag.after {
+      background: var(--plum-light);
+      color: var(--plum);
+    }
+    .entry-sync {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .entry-sync.ok { background: var(--green-bg); color: var(--green-tx); }
+    .entry-sync.pending { background: var(--amber-bg); color: var(--amber-tx); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 68px;
+      z-index: 50;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .nav-btn {
+      border: none;
+      background: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-btn.active {
+      color: var(--teal-dark);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F2D2F;
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      max-width: 92%;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .switch-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .switch-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .info-box {
+      background: var(--teal-light);
+      border-left: 4px solid var(--teal-dark);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">Penny's Tracker</h1>
+        <p class="app-subtitle">Domperidone 3-Week Trial &bull; Follow-up Jan 20</p>
+      </div>
+      <button type="button" class="sync-pill" id="headerSyncPill">
+        <span class="sync-dot" id="headerSyncDot"></span>
+        <span id="headerSyncText">Sync Ready</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: MEAL LOG ==================== -->
+    <section id="view-meal" class="view active">
+      <div class="card">
+        <h2 class="card-title">Log a Meal or Snack</h2>
+        <p class="card-desc">Track before &amp; 30–60 min after eating. Scale: 0 = None, 1–2 = Mild, 3 = Moderate, 4–5 = Severe.</p>
+
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="mealDate">Date</label>
+            <input type="date" id="mealDate" />
+          </div>
+          <div>
+            <label class="field-label" for="mealTime">Time</label>
+            <input type="time" id="mealTime" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="mealSlot">Meal Slot</label>
+          <select id="mealSlot">
+            <option value="1. Morning">1. Morning</option>
+            <option value="2. Mid-AM">2. Mid-AM Snack</option>
+            <option value="3. Lunch">3. Lunch</option>
+            <option value="4. Afternoon">4. Afternoon Snack</option>
+            <option value="5. Dinner">5. Dinner</option>
+            <option value="6. Evening">6. Evening Snack</option>
+            <option value="+ Extra">+ Extra</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Domperidone taken pre-meal?</label>
+          <div class="toggle-group" id="domperidoneToggle">
+            <button type="button" class="toggle-btn" data-val="Yes">Yes</button>
+            <button type="button" class="toggle-btn" data-val="No">No</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="mealFood">What &amp; How Much? (Food / Texture)</label>
+          <input type="text" id="mealFood" placeholder="e.g., 1/2 smoothie, mashed potato, soup" />
+        </div>
+
+        <div class="field">
+          <label class="field-label">Stayed upright 1–2 hrs after eating?</label>
+          <div class="toggle-group" id="uprightToggle">
+            <button type="button" class="toggle-btn" data-val="Yes">Yes</button>
+            <button type="button" class="toggle-btn" data-val="No">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="section-badge badge-before">Before Eating (0–5)</span>
+        <div id="beforeRatings"></div>
+      </div>
+
+      <div class="card">
+        <span class="section-badge badge-after">30–60 Min After Eating (0–5)</span>
+        <div id="afterRatings"></div>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label class="field-label" for="mealNotes">Notes / Reaction</label>
+          <textarea id="mealNotes" placeholder="e.g., stopped early, felt okay, soft food was easier..."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary" id="saveMealBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Save &amp; Done with this meal
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY CHECK-IN ==================== -->
+    <section id="view-daily" class="view">
+      <div class="card">
+        <h2 class="card-title">Daily Check-In</h2>
+        <p class="card-desc">Once a day: weight, fluids, bowel movements, and any side effects.</p>
+
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="dailyDate">Date</label>
+            <input type="date" id="dailyDate" />
+          </div>
+          <div>
+            <label class="field-label" for="dailyWeight">Weight (kg)</label>
+            <input type="number" step="0.1" id="dailyWeight" placeholder="e.g., 59.5" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div id="baselineNauseaContainer"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Sleep Quality</label>
+          <div class="toggle-group cols-3" id="sleepToggle">
+            <button type="button" class="toggle-btn" data-val="Good">Good</button>
+            <button type="button" class="toggle-btn" data-val="Okay">Okay</button>
+            <button type="button" class="toggle-btn" data-val="Poor">Poor</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="dailyFluids">Total Fluids Kept Down (mL)</label>
+          <input type="number" step="50" id="dailyFluids" placeholder="e.g., 1200" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="dailyBowel">Bowel Movement</label>
+          <select id="dailyBowel">
+            <option value="">Select...</option>
+            <option value="None">None today</option>
+            <option value="Soft / Normal">Soft / Normal</option>
+            <option value="Sloppy / Diarrhoea">Sloppy / Diarrhoea</option>
+            <option value="Undigested Food Noticed">Undigested food noticed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Side Effects Today</label>
+          <div class="chip-wrap" id="sideEffectsChips">
+            <button type="button" class="chip-btn" data-val="None">None</button>
+            <button type="button" class="chip-btn" data-val="Dizzy / Faint">Dizzy / Faint</button>
+            <button type="button" class="chip-btn" data-val="Palpitations">Palpitations</button>
+            <button type="button" class="chip-btn" data-val="Headache">Headache</button>
+            <button type="button" class="chip-btn" data-val="Breast Tenderness">Breast Tenderness</button>
+            <button type="button" class="chip-btn" data-val="Itchiness">Itchiness</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="dailyNotes">Daily Notes</label>
+          <textarea id="dailyNotes" placeholder="Anything else to mention at the Jan 20 appointment..."></textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="saveDailyBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Save Daily Check-In
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SUMMARY ==================== -->
+    <section id="view-summary" class="view">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiMeals">0</div>
+          <div class="kpi-lbl">Meals Logged</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiDoses">0</div>
+          <div class="kpi-lbl">Domperidone Doses</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiNausea">-</div>
+          <div class="kpi-lbl">Avg Nausea (After)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiWeight">-</div>
+          <div class="kpi-lbl">Latest Weight (kg)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Before vs. After Eating</h2>
+        <p class="card-desc">Average ratings (0–5) across all logged meals.</p>
+        <table class="sum-table">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Before</th>
+              <th>After</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody id="beforeAfterTableBody">
+            <tr><td colspan="4" style="color:var(--muted);">No meals logged yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Domperidone Comparison</h2>
+        <p class="card-desc">After-meal averages: With vs. Without pre-meal dose.</p>
+        <table class="sum-table">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>With</th>
+              <th>Without</th>
+              <th>Diff</th>
+            </tr>
+          </thead>
+          <tbody id="dompTableBody">
+            <tr><td colspan="4" style="color:var(--muted);">Log meals to see comparison.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Recent Meals</h2>
+        <div id="recentMealsList">
+          <p class="card-desc" style="margin:0;">No meals logged yet.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn btn-danger" id="clearDataBtn">Clear Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SYNC & SETTINGS ==================== -->
+    <section id="view-sync" class="view">
+      <div class="card">
+        <span class="section-badge badge-teal">Google Sheets Live Sync</span>
+        <h2 class="card-title">Sync Settings</h2>
+        <p class="card-desc">Every time Penny taps Save, entries are saved locally on her phone and automatically sent to your Google Sheet.</p>
+
+        <div class="switch-row">
+          <div>
+            <div class="switch-label">Auto-Sync on Save</div>
+            <div class="switch-sub">Send entries to Google Sheet automatically</div>
+          </div>
+          <input type="checkbox" id="autoSyncToggle" style="width:22px;height:22px;accent-color:var(--teal-dark);" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="scriptUrlInput">Google Apps Script Web App URL</label>
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <button type="button" class="btn btn-primary" id="saveSyncBtn" style="margin-bottom:10px;">
+          Save Sync Settings
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="syncPendingBtn">
+          Sync Pending Entries Now (<span id="pendingCount">0</span>)
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Quick Guide for the Trial</h2>
+        <div class="info-box">
+          <strong>0–5 Symptom Scale:</strong><br/>
+          0 = None &bull; 1–2 = Mild &bull; 3 = Moderate &bull; 4–5 = Severe
+        </div>
+        <div class="info-box">
+          <strong>Meal Tips:</strong> Aim for 6–10 small, soft/well-chewed meals daily if tolerated, and stay upright for 1–2 hours after eating.
+        </div>
+        <div class="info-box" style="border-left-color:#8C2626;background:#FDF5F5;">
+          <strong>Flag Early:</strong> Contact the clinic early if experiencing sudden dizziness, fainting, heart palpitations, or breast tenderness.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-target="view-meal">
+      <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+      Meal Log
+    </button>
+    <button type="button" class="nav-btn" data-target="view-daily">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      Daily
+    </button>
+    <button type="button" class="nav-btn" data-target="view-summary">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      Summary
+    </button>
+    <button type="button" class="nav-btn" data-target="view-sync">
+      <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+      Sync
+    </button>
+  </nav>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <script>
+    (function () {
+      var DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyz7xrrz6Yz6eGH6Yop9_feL_tCna8ETWjYCHVNlTpSIG2zxZecbYZKTWHgAo-Yu1rCgw/exec";
+      var STORAGE_MEALS = "penny_meals_v2";
+      var STORAGE_DAILY = "penny_daily_v2";
+      var STORAGE_SETTINGS = "penny_sync_settings_v2";
+
+      var mealState = {
+        domperidone: "",
+        upright: "",
+        nauseaBefore: null,
+        painBefore: null,
+        fullnessBefore: null,
+        nauseaAfter: null,
+        painAfter: null,
+        fullnessAfter: null,
+        bloatingAfter: null
+      };
+
+      var dailyState = {
+        baselineNausea: null,
+        sleep: "",
+        sideEffects: []
+      };
+
+      function getMeals() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_MEALS)) || []; }
+        catch (e) { return []; }
+      }
+      function saveMeals(arr) {
+        localStorage.setItem(STORAGE_MEALS, JSON.stringify(arr));
+      }
+      function getDaily() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_DAILY)) || []; }
+        catch (e) { return []; }
+      }
+      function saveDaily(arr) {
+        localStorage.setItem(STORAGE_DAILY, JSON.stringify(arr));
+      }
+      function getSettings() {
+        try {
+          var s = JSON.parse(localStorage.getItem(STORAGE_SETTINGS));
+          if (s && s.scriptUrl) return s;
+        } catch (e) {}
+        return { scriptUrl: DEFAULT_SCRIPT_URL, autoSync: true };
+      }
+      function saveSettings(s) {
+        localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(s));
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      function todayISO() {
+        var d = new Date();
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      function nowTime() {
+        var d = new Date();
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        return pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
+      function buildRatingRow(label, key, stateObj) {
+        var wrap = document.createElement("div");
+        wrap.className = "rating-row";
+
+        var top = document.createElement("div");
+        top.className = "rating-label-line";
+
+        var nameSpan = document.createElement("span");
+        nameSpan.className = "rating-name";
+        nameSpan.textContent = label;
+
+        var valSpan = document.createElement("span");
+        valSpan.className = "rating-val-tag";
+        valSpan.id = "lbl_" + key;
+        valSpan.textContent = stateObj[key] === null ? "Not set" : stateObj[key] + " / 5";
+
+        top.appendChild(nameSpan);
+        top.appendChild(valSpan);
+        wrap.appendChild(top);
+
+        var grid = document.createElement("div");
+        grid.className = "rating-grid";
+
+        for (var i = 0; i <= 5; i++) {
+          (function (val) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rate-btn";
+            btn.textContent = String(val);
+            btn.setAttribute("data-key", key);
+            btn.setAttribute("data-val", String(val));
+            btn.addEventListener("click", function () {
+              stateObj[key] = (stateObj[key] === val) ? null : val;
+              refreshRatingUI(key, stateObj);
+            });
+            grid.appendChild(btn);
+          })(i);
+        }
+
+        wrap.appendChild(grid);
+        return wrap;
+      }
+
+      function refreshRatingUI(key, stateObj) {
+        var current = stateObj[key];
+        var lbl = document.getElementById("lbl_" + key);
+        if (lbl) {
+          lbl.textContent = current === null ? "Not set" : current + " / 5";
+        }
+        var buttons = document.querySelectorAll('.rate-btn[data-key="' + key + '"]');
+        buttons.forEach(function (btn) {
+          btn.classList.remove("active-low", "active-mid", "active-high");
+          var v = Number(btn.getAttribute("data-val"));
+          if (current !== null && v === current) {
+            if (v <= 1) btn.classList.add("active-low");
+            else if (v <= 3) btn.classList.add("active-mid");
+            else btn.classList.add("active-high");
+          }
+        });
+      }
+
+      function initForms() {
+        document.getElementById("mealDate").value = todayISO();
+        document.getElementById("mealTime").value = nowTime();
+        document.getElementById("dailyDate").value = todayISO();
+
+        var bef = document.getElementById("beforeRatings");
+        bef.appendChild(buildRatingRow("Nausea", "nauseaBefore", mealState));
+        bef.appendChild(buildRatingRow("Pain", "painBefore", mealState));
+        bef.appendChild(buildRatingRow("Fullness / Early Satiety", "fullnessBefore", mealState));
+
+        var aft = document.getElementById("afterRatings");
+        aft.appendChild(buildRatingRow("Nausea", "nauseaAfter", mealState));
+        aft.appendChild(buildRatingRow("Pain", "painAfter", mealState));
+        aft.appendChild(buildRatingRow("Fullness", "fullnessAfter", mealState));
+        aft.appendChild(buildRatingRow("Bloating", "bloatingAfter", mealState));
+
+        var baseN = document.getElementById("baselineNauseaContainer");
+        baseN.appendChild(buildRatingRow("Baseline Morning Nausea (0–5)", "baselineNausea", dailyState));
+
+        bindToggleGroup("domperidoneToggle", function (v) { mealState.domperidone = v; });
+        bindToggleGroup("uprightToggle", function (v) { mealState.upright = v; });
+        bindToggleGroup("sleepToggle", function (v) { dailyState.sleep = v; });
+
+        var chips = document.querySelectorAll("#sideEffectsChips .chip-btn");
+        chips.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var val = btn.getAttribute("data-val");
+            if (val === "None") {
+              dailyState.sideEffects = ["None"];
+              chips.forEach(function (c) { c.classList.remove("selected"); });
+              btn.classList.add("selected");
+            } else {
+              dailyState.sideEffects = dailyState.sideEffects.filter(function (x) { return x !== "None"; });
+              var noneBtn = document.querySelector('#sideEffectsChips .chip-btn[data-val="None"]');
+              if (noneBtn) noneBtn.classList.remove("selected");
+
+              if (dailyState.sideEffects.indexOf(val) >= 0) {
+                dailyState.sideEffects = dailyState.sideEffects.filter(function (x) { return x !== val; });
+                btn.classList.remove("selected");
+              } else {
+                dailyState.sideEffects.push(val);
+                btn.classList.add("selected");
+              }
+            }
+          });
+        });
+
+        var settings = getSettings();
+        document.getElementById("scriptUrlInput").value = settings.scriptUrl || DEFAULT_SCRIPT_URL;
+        document.getElementById("autoSyncToggle").checked = settings.autoSync !== false;
+      }
+
+      function bindToggleGroup(id, onChange) {
+        var btns = document.querySelectorAll("#" + id + " .toggle-btn");
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            btns.forEach(function (b) { b.classList.remove("selected"); });
+            btn.classList.add("selected");
+            onChange(btn.getAttribute("data-val"));
+          });
+        });
+      }
+
+      function clearToggleGroup(id) {
+        var btns = document.querySelectorAll("#" + id + " .toggle-btn");
+        btns.forEach(function (b) { b.classList.remove("selected"); });
+      }
+
+      function sendToSheet(payload) {
+        var settings = getSettings();
+        if (!settings.scriptUrl) return Promise.resolve(false);
+
+        return fetch(settings.scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).then(function () {
+          return true;
+        }).catch(function () {
+          return false;
+        });
+      }
+
+      function updateSyncIndicator() {
+        var meals = getMeals();
+        var daily = getDaily();
+        var pending = meals.filter(function (m) { return !m.synced; }).length +
+                      daily.filter(function (d) { return !d.synced; }).length;
+        document.getElementById("pendingCount").textContent = String(pending);
+
+        var dot = document.getElementById("headerSyncDot");
+        var txt = document.getElementById("headerSyncText");
+        dot.className = "sync-dot";
+        if (!navigator.onLine) {
+          dot.classList.add("offline");
+          txt.textContent = "Offline";
+        } else if (pending > 0) {
+          dot.classList.add("pending");
+          txt.textContent = pending + " Pending";
+        } else {
+          txt.textContent = "Synced";
+        }
+      }
+
+      function syncAllPending(manual) {
+        var settings = getSettings();
+        if (!settings.scriptUrl) {
+          if (manual) showToast("Please add the Web App URL first.");
+          return;
+        }
+        var meals = getMeals();
+        var daily = getDaily();
+        var tasks = [];
+
+        meals.forEach(function (m) {
+          if (!m.synced) {
+            tasks.push(sendToSheet(m).then(function (ok) { if (ok) m.synced = true; }));
+          }
+        });
+        daily.forEach(function (d) {
+          if (!d.synced) {
+            tasks.push(sendToSheet(d).then(function (ok) { if (ok) d.synced = true; }));
+          }
+        });
+
+        if (tasks.length === 0) {
+          if (manual) showToast("Everything is already synced!");
+          updateSyncIndicator();
+          return;
+        }
+
+        Promise.all(tasks).then(function () {
+          saveMeals(meals);
+          saveDaily(daily);
+          updateSyncIndicator();
+          renderSummary();
+          if (manual) showToast("Synced pending entries to Google Sheet!");
+        });
+      }
+
+      document.getElementById("saveMealBtn").addEventListener("click", function () {
+        var entry = {
+          id: "m_" + Date.now(),
+          type: "meal",
+          date: document.getElementById("mealDate").value || todayISO(),
+          time: document.getElementById("mealTime").value || nowTime(),
+          slot: document.getElementById("mealSlot").value,
+          domperidone: mealState.domperidone,
+          food: document.getElementById("mealFood").value.trim(),
+          upright: mealState.upright,
+          nauseaBefore: mealState.nauseaBefore,
+          painBefore: mealState.painBefore,
+          fullnessBefore: mealState.fullnessBefore,
+          nauseaAfter: mealState.nauseaAfter,
+          painAfter: mealState.painAfter,
+          fullnessAfter: mealState.fullnessAfter,
+          bloatingAfter: mealState.bloatingAfter,
+          notes: document.getElementById("mealNotes").value.trim(),
+          synced: false
+        };
+
+        var meals = getMeals();
+        meals.unshift(entry);
+        saveMeals(meals);
+
+        var settings = getSettings();
+        if (settings.autoSync !== false && navigator.onLine) {
+          sendToSheet(entry).then(function (ok) {
+            if (ok) {
+              var list = getMeals();
+              for (var i = 0; i < list.length; i++) {
+                if (list[i].id === entry.id) { list[i].synced = true; break; }
+              }
+              saveMeals(list);
+              showToast("Meal saved & sent to Google Sheet!");
+            } else {
+              showToast("Saved locally (will sync when online).");
+            }
+            updateSyncIndicator();
+            renderSummary();
+          });
+        } else {
+          showToast("Meal saved locally (queued for sync).");
+          updateSyncIndicator();
+          renderSummary();
+        }
+
+        // Reset meal form for next entry
+        document.getElementById("mealFood").value = "";
+        document.getElementById("mealNotes").value = "";
+        document.getElementById("mealTime").value = nowTime();
+        mealState.domperidone = "";
+        mealState.upright = "";
+        clearToggleGroup("domperidoneToggle");
+        clearToggleGroup("uprightToggle");
+        ["nauseaBefore","painBefore","fullnessBefore","nauseaAfter","painAfter","fullnessAfter","bloatingAfter"].forEach(function (k) {
+          mealState[k] = null;
+          refreshRatingUI(k, mealState);
+        });
+      });
+
+      document.getElementById("saveDailyBtn").addEventListener("click", function () {
+        var entry = {
+          id: "d_" + Date.now(),
+          type: "daily",
+          date: document.getElementById("dailyDate").value || todayISO(),
+          weight: document.getElementById("dailyWeight").value,
+          baselineNausea: dailyState.baselineNausea,
+          sleep: dailyState.sleep,
+          fluids: document.getElementById("dailyFluids").value,
+          bowel: document.getElementById("dailyBowel").value,
+          sideEffects: dailyState.sideEffects.join(", "),
+          notes: document.getElementById("dailyNotes").value.trim(),
+          synced: false
+        };
+
+        var daily = getDaily();
+        daily.unshift(entry);
+        saveDaily(daily);
+
+        var settings = getSettings();
+        if (settings.autoSync !== false && navigator.onLine) {
+          sendToSheet(entry).then(function (ok) {
+            if (ok) {
+              var list = getDaily();
+              for (var i = 0; i < list.length; i++) {
+                if (list[i].id === entry.id) { list[i].synced = true; break; }
+              }
+              saveDaily(list);
+              showToast("Daily check-in saved & sent to Sheet!");
+            } else {
+              showToast("Saved locally (will sync when online).");
+            }
+            updateSyncIndicator();
+            renderSummary();
+          });
+        } else {
+          showToast("Daily check-in saved locally.");
+          updateSyncIndicator();
+          renderSummary();
+        }
+
+        document.getElementById("dailyWeight").value = "";
+        document.getElementById("dailyFluids").value = "";
+        document.getElementById("dailyBowel").value = "";
+        document.getElementById("dailyNotes").value = "";
+        dailyState.baselineNausea = null;
+        dailyState.sleep = "";
+        dailyState.sideEffects = [];
+        refreshRatingUI("baselineNausea", dailyState);
+        clearToggleGroup("sleepToggle");
+        document.querySelectorAll("#sideEffectsChips .chip-btn").forEach(function (c) { c.classList.remove("selected"); });
+      });
+
+      function avg(arr) {
+        var nums = arr.filter(function (v) { return typeof v === "number" && !isNaN(v); });
+        if (!nums.length) return null;
+        var sum = nums.reduce(function (a, b) { return a + b; }, 0);
+        return sum / nums.length;
+      }
+
+      function fmt(n) { return n === null ? "-" : n.toFixed(1); }
+      function fmtDiff(a, b) {
+        if (a === null || b === null) return "-";
+        var d = b - a;
+        return (d > 0 ? "+" : "") + d.toFixed(1);
+      }
+
+      function renderSummary() {
+        var meals = getMeals();
+        var daily = getDaily();
+
+        document.getElementById("kpiMeals").textContent = String(meals.length);
+        document.getElementById("kpiDoses").textContent = String(meals.filter(function (m) { return m.domperidone === "Yes"; }).length);
+        document.getElementById("kpiNausea").textContent = fmt(avg(meals.map(function (m) { return m.nauseaAfter; })));
+
+        var latestW = "-";
+        for (var i = 0; i < daily.length; i++) {
+          if (daily[i].weight) { latestW = daily[i].weight; break; }
+        }
+        document.getElementById("kpiWeight").textContent = latestW;
+
+        var baBody = document.getElementById("beforeAfterTableBody");
+        if (!meals.length) {
+          baBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No meals logged yet.</td></tr>';
+        } else {
+          var rows = [
+            ["Nausea", avg(meals.map(function (m) { return m.nauseaBefore; })), avg(meals.map(function (m) { return m.nauseaAfter; }))],
+            ["Pain", avg(meals.map(function (m) { return m.painBefore; })), avg(meals.map(function (m) { return m.painAfter; }))],
+            ["Fullness", avg(meals.map(function (m) { return m.fullnessBefore; })), avg(meals.map(function (m) { return m.fullnessAfter; }))]
+          ];
+          baBody.innerHTML = rows.map(function (r) {
+            return "<tr><td>" + r[0] + "</td><td>" + fmt(r[1]) + "</td><td>" + fmt(r[2]) + "</td><td><strong>" + fmtDiff(r[1], r[2]) + "</strong></td></tr>";
+          }).join("");
+        }
+
+        var dBody = document.getElementById("dompTableBody");
+        var withD = meals.filter(function (m) { return m.domperidone === "Yes"; });
+        var withoutD = meals.filter(function (m) { return m.domperidone === "No"; });
+        if (!withD.length && !withoutD.length) {
+          dBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Log meals to see comparison.</td></tr>';
+        } else {
+          var dRows = [
+            ["Nausea", avg(withD.map(function (m) { return m.nauseaAfter; })), avg(withoutD.map(function (m) { return m.nauseaAfter; }))],
+            ["Pain", avg(withD.map(function (m) { return m.painAfter; })), avg(withoutD.map(function (m) { return m.painAfter; }))],
+            ["Fullness", avg(withD.map(function (m) { return m.fullnessAfter; })), avg(withoutD.map(function (m) { return m.fullnessAfter; }))],
+            ["Bloating", avg(withD.map(function (m) { return m.bloatingAfter; })), avg(withoutD.map(function (m) { return m.bloatingAfter; }))]
+          ];
+          dBody.innerHTML = dRows.map(function (r) {
+            return "<tr><td>" + r[0] + "</td><td>" + fmt(r[1]) + "</td><td>" + fmt(r[2]) + "</td><td><strong>" + fmtDiff(r[2], r[1]) + "</strong></td></tr>";
+          }).join("");
+        }
+
+        var listEl = document.getElementById("recentMealsList");
+        if (!meals.length) {
+          listEl.innerHTML = '<p class="card-desc" style="margin:0;">No meals logged yet.</p>';
+        } else {
+          listEl.innerHTML = meals.slice(0, 10).map(function (m) {
+            var syncClass = m.synced ? "ok" : "pending";
+            var syncLabel = m.synced ? "Synced" : "Pending";
+            return (
+              '<div class="entry-item">' +
+                '<div class="entry-head">' +
+                  '<span>' + m.date + ' &bull; ' + m.slot + '</span>' +
+                  '<span class="entry-sync ' + syncClass + '">' + syncLabel + '</span>' +
+                '</div>' +
+                '<div class="entry-meta">' +
+                  (m.food || 'No food noted') + ' &bull; Domperidone: ' + (m.domperidone || '-') +
+                '</div>' +
+                '<div class="entry-scores">' +
+                  '<span class="score-tag">Before N:' + (m.nauseaBefore !== null ? m.nauseaBefore : '-') + ' P:' + (m.painBefore !== null ? m.painBefore : '-') + ' F:' + (m.fullnessBefore !== null ? m.fullnessBefore : '-') + '</span>' +
+                  '<span class="score-tag after">After N:' + (m.nauseaAfter !== null ? m.nauseaAfter : '-') + ' P:' + (m.painAfter !== null ? m.painAfter : '-') + ' F:' + (m.fullnessAfter !== null ? m.fullnessAfter : '-') + ' B:' + (m.bloatingAfter !== null ? m.bloatingAfter : '-') + '</span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+      }
+
+      document.getElementById("saveSyncBtn").addEventListener("click", function () {
+        var url = document.getElementById("scriptUrlInput").value.trim() || DEFAULT_SCRIPT_URL;
+        var auto = document.getElementById("autoSyncToggle").checked;
+        saveSettings({ scriptUrl: url, autoSync: auto });
+        showToast("Sync settings saved!");
+        updateSyncIndicator();
+      });
+
+      document.getElementById("syncPendingBtn").addEventListener("click", function () {
+        syncAllPending(true);
+      });
+
+      document.getElementById("headerSyncPill").addEventListener("click", function () {
+        switchTab("view-sync");
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        var meals = getMeals();
+        if (!meals.length) {
+          showToast("No meals to export yet.");
+          return;
+        }
+        var headers = ["Date","Time","Slot","Domperidone","Food","Upright","Nausea Before","Pain Before","Fullness Before","Nausea After","Pain After","Fullness After","Bloating After","Notes"];
+        var lines = [headers.join(",")];
+        meals.forEach(function (m) {
+          var row = [
+            m.date, m.time, m.slot, m.domperidone,
+            '"' + (m.food || "").replace(/"/g, '""') + '"',
+            m.upright, m.nauseaBefore, m.painBefore, m.fullnessBefore,
+            m.nauseaAfter, m.painAfter, m.fullnessAfter, m.bloatingAfter,
+            '"' + (m.notes || "").replace(/"/g, '""') + '"'
+          ];
+          lines.push(row.join(","));
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "Penny_Domperidone_Meal_Log.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("CSV downloaded!");
+      });
+
+      document.getElementById("clearDataBtn").addEventListener("click", function () {
+        if (window.confirm("Clear all locally stored meal and daily entries on this device? (Data already synced to Google Sheets is safe.)")) {
+          localStorage.removeItem(STORAGE_MEALS);
+          localStorage.removeItem(STORAGE_DAILY);
+          renderSummary();
+          updateSyncIndicator();
+          showToast("Local data cleared.");
+        }
+      });
+
+      function switchTab(targetId) {
+        document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.remove("active"); });
+        document.getElementById(targetId).classList.add("active");
+        var navBtn = document.querySelector('.nav-btn[data-target="' + targetId + '"]');
+        if (navBtn) navBtn.classList.add("active");
+        if (targetId === "view-summary") renderSummary();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-target"));
+        });
+      });
+
+      window.addEventListener("online", updateSyncIndicator);
+      window.addEventListener("offline", updateSyncIndicator);
+
+      initForms();
+      renderSummary();
+      updateSyncIndicator();
+    })();
+  </script>
+</body>
+</html>
