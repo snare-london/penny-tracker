@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2C5E63" />
+  <title>Penny's Tracker — Read-Only Dashboard</title>
+  <style>
+    :root {
+      --teal-dark: #2C5E63;
+      --teal-med: #4A7C82;
+      --teal-light: #EBF2F2;
+      --plum: #5C4B68;
+      --plum-light: #F2EFF5;
+      --slate: #3B6978;
+      --slate-light: #EDF3F5;
+      --bg: #F4F7F7;
+      --surface: #FFFFFF;
+      --border: #CBD6D7;
+      --text: #1F2D2F;
+      --muted: #5A6B6D;
+      --green-bg: #E2F0E6;
+      --green-tx: #1E5B32;
+      --amber-bg: #FDF1DC;
+      --amber-tx: #8A5A00;
+      --red-bg: #F9E2E2;
+      --red-tx: #8C2626;
+      --shadow: 0 2px 8px rgba(31, 45, 47, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--teal-dark), var(--slate));
+      color: #FFFFFF;
+      padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title { margin: 0; font-size: 20px; font-weight: 700; }
+    .subtitle { margin: 3px 0 0; font-size: 13px; color: #DCE7E8; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-header {
+      background: rgba(255,255,255,0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-header:hover { background: rgba(255,255,255,0.28); }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .status-bar {
+      background: var(--teal-light);
+      border: 1px solid var(--border);
+      color: var(--teal-dark);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-num { font-size: 26px; font-weight: 800; color: var(--teal-dark); line-height: 1.1; }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--teal-dark); }
+    .card-desc { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+
+    .sum-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .sum-table th, .sum-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .sum-table th:first-child, .sum-table td:first-child { text-align: left; font-weight: 600; }
+    .sum-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 700; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--teal-dark);
+      color: #FFFFFF;
+      border-color: var(--teal-dark);
+    }
+
+    .entry-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .entry-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #FAFCFC;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.08s ease;
+    }
+    .entry-card:hover {
+      border-color: var(--teal-dark);
+      background: #F4F9F9;
+    }
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-bottom: 4px;
+    }
+    .entry-meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .entry-scores { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .tag-before { background: var(--slate-light); color: var(--slate); }
+    .tag-after { background: var(--plum-light); color: var(--plum); }
+    .tag-yes { background: var(--green-bg); color: var(--green-tx); }
+    .tag-no { background: var(--amber-bg); color: var(--amber-tx); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 24, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #FFFFFF;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .modal-title { margin: 0; font-size: 18px; color: var(--teal-dark); }
+    .modal-close {
+      background: var(--teal-light);
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      cursor: pointer;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .detail-box {
+      background: #F7FAFA;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .detail-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .detail-val { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+    .rating-pill {
+      display: inline-block;
+      min-width: 26px;
+      text-align: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .r-low { background: var(--green-bg); color: var(--green-tx); }
+    .r-mid { background: var(--amber-bg); color: var(--amber-tx); }
+    .r-high { background: var(--red-bg); color: var(--red-tx); }
+
+    .setup-box {
+      background: var(--amber-bg);
+      color: var(--amber-tx);
+      border: 1px solid #E5C98B;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .setup-box code {
+      display: block;
+      background: rgba(255,255,255,0.85);
+      color: #1F2D2F;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div>
+        <h1 class="title">Penny's Domperidone Tracker — Read-Only View</h1>
+        <p class="subtitle">Live summary from Google Sheets &bull; Follow-up Jan 20, 2027</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-header" id="refreshBtn">↻ Refresh Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <span id="statusText">Loading data from Google Sheet…</span>
+      <span id="lastUpdated"></span>
+    </div>
+
+    <div id="setupNotice" class="setup-box" style="display:none;">
+      <strong>One-time Google Sheet setup needed to read data:</strong>
+      Your Apps Script currently handles saving (<code>doPost</code>). To let this read-only website fetch the rows, add this tiny <code>doGet()</code> function below <code>doPost</code> in <strong>Extensions → Apps Script</strong>, then click <strong>Deploy → Manage deployments → Edit → New version → Deploy</strong>:
+      <code>function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var mealSheet = ss.getSheetByName('Meal Log');
+  var dailySheet = ss.getSheetByName('Daily Check-In');
+  var meals = mealSheet ? mealSheet.getDataRange().getValues() : [];
+  var daily = dailySheet ? dailySheet.getDataRange().getValues() : [];
+  return ContentService
+    .createTextOutput(JSON.stringify({ meals: meals, daily: daily }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</code>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-num" id="kpiMeals">0</div>
+        <div class="kpi-lbl">Meals Logged</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-num" id="kpiDoses">0</div>
+        <div class="kpi-lbl">Domperidone Doses</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-num" id="kpiNausea">-</div>
+        <div class="kpi-lbl">Avg Nausea (After)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-num" id="kpiWeight">-</div>
+        <div class="kpi-lbl">Latest Weight (kg)</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card" style="margin-bottom:0;">
+        <h2 class="card-title">Before vs. After Eating</h2>
+        <p class="card-desc">Average symptom ratings (0–5) across all logged meals.</p>
+        <table class="sum-table">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Before</th>
+              <th>After</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody id="beforeAfterBody">
+            <tr><td colspan="4" style="color:var(--muted);">No data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2 class="card-title">Domperidone Comparison</h2>
+        <p class="card-desc">After-meal averages: With vs. Without pre-meal dose.</p>
+        <table class="sum-table">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>With</th>
+              <th>Without</th>
+              <th>Diff</th>
+            </tr>
+          </thead>
+          <tbody id="dompBody">
+            <tr><td colspan="4" style="color:var(--muted);">No data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabMealsBtn">Meal Log (<span id="mealCountTab">0</span>)</button>
+        <button type="button" class="tab-btn" id="tabDailyBtn">Daily Check-Ins (<span id="dailyCountTab">0</span>)</button>
+      </div>
+
+      <div id="mealsContainer" class="entry-list">
+        <p class="card-desc" style="margin:0;">No meals loaded yet.</p>
+      </div>
+
+      <div id="dailyContainer" class="entry-list" style="display:none;">
+        <p class="card-desc" style="margin:0;">No daily check-ins loaded yet.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalTitle">Meal Details</h3>
+          <p class="card-desc" id="modalSubtitle" style="margin:2px 0 0;"></p>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyz7xrrz6Yz6eGH6Yop9_feL_tCna8ETWjYCHVNlTpSIG2zxZecbYZKTWHgAo-Yu1rCgw/exec";
+      var mealsData = [];
+      var dailyData = [];
+
+      function toNum(v) {
+        if (v === "" || v === null || v === undefined) return null;
+        var n = Number(v);
+        return isNaN(n) ? null : n;
+      }
+
+      function avg(arr) {
+        var nums = arr.filter(function (v) { return typeof v === "number" && !isNaN(v); });
+        if (!nums.length) return null;
+        return nums.reduce(function (a, b) { return a + b; }, 0) / nums.length;
+      }
+
+      function fmt(n) { return n === null ? "-" : n.toFixed(1); }
+      function fmtDiff(a, b) {
+        if (a === null || b === null) return "-";
+        var d = b - a;
+        return (d > 0 ? "+" : "") + d.toFixed(1);
+      }
+
+      function ratingClass(v) {
+        if (v === null) return "";
+        if (v <= 1) return "r-low";
+        if (v <= 3) return "r-mid";
+        return "r-high";
+      }
+
+      function parseMealRows(rows) {
+        if (!Array.isArray(rows) || rows.length < 2) return [];
+        var out = [];
+        for (var i = 1; i < rows.length; i++) {
+          var r = rows[i];
+          if (!r || (!r[1] && !r[2] && !r[5])) continue;
+          out.push({
+            timestamp: r[0] || "",
+            date: String(r[1] || "").slice(0, 10),
+            slot: String(r[2] || ""),
+            time: String(r[3] || ""),
+            domperidone: String(r[4] || ""),
+            food: String(r[5] || ""),
+            upright: String(r[6] || ""),
+            nauseaBefore: toNum(r[7]),
+            painBefore: toNum(r[8]),
+            fullnessBefore: toNum(r[9]),
+            nauseaAfter: toNum(r[10]),
+            painAfter: toNum(r[11]),
+            fullnessAfter: toNum(r[12]),
+            bloatingAfter: toNum(r[13]),
+            notes: String(r[14] || "")
+          });
+        }
+        return out.reverse();
+      }
+
+      function parseDailyRows(rows) {
+        if (!Array.isArray(rows) || rows.length < 2) return [];
+        var out = [];
+        for (var i = 1; i < rows.length; i++) {
+          var r = rows[i];
+          if (!r || (!r[1] && !r[2])) continue;
+          out.push({
+            timestamp: r[0] || "",
+            date: String(r[1] || "").slice(0, 10),
+            weight: r[2] || "",
+            baselineNausea: toNum(r[3]),
+            sleep: String(r[4] || ""),
+            fluids: r[5] || "",
+            bowel: String(r[6] || ""),
+            sideEffects: String(r[7] || ""),
+            notes: String(r[8] || "")
+          });
+        }
+        return out.reverse();
+      }
+
+      function renderSummary() {
+        document.getElementById("kpiMeals").textContent = String(mealsData.length);
+        document.getElementById("kpiDoses").textContent = String(mealsData.filter(function (m) { return m.domperidone.toLowerCase() === "yes"; }).length);
+        document.getElementById("kpiNausea").textContent = fmt(avg(mealsData.map(function (m) { return m.nauseaAfter; })));
+        document.getElementById("mealCountTab").textContent = String(mealsData.length);
+        document.getElementById("dailyCountTab").textContent = String(dailyData.length);
+
+        var latestW = "-";
+        for (var i = 0; i < dailyData.length; i++) {
+          if (dailyData[i].weight !== "" && dailyData[i].weight !== null) {
+            latestW = String(dailyData[i].weight);
+            break;
+          }
+        }
+        document.getElementById("kpiWeight").textContent = latestW;
+
+        var baBody = document.getElementById("beforeAfterBody");
+        if (!mealsData.length) {
+          baBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No meals logged yet.</td></tr>';
+        } else {
+          var rows = [
+            ["Nausea", avg(mealsData.map(function (m) { return m.nauseaBefore; })), avg(mealsData.map(function (m) { return m.nauseaAfter; }))],
+            ["Pain", avg(mealsData.map(function (m) { return m.painBefore; })), avg(mealsData.map(function (m) { return m.painAfter; }))],
+            ["Fullness", avg(mealsData.map(function (m) { return m.fullnessBefore; })), avg(mealsData.map(function (m) { return m.fullnessAfter; }))]
+          ];
+          baBody.innerHTML = rows.map(function (r) {
+            return "<tr><td>" + r[0] + "</td><td>" + fmt(r[1]) + "</td><td>" + fmt(r[2]) + "</td><td><strong>" + fmtDiff(r[1], r[2]) + "</strong></td></tr>";
+          }).join("");
+        }
+
+        var dBody = document.getElementById("dompBody");
+        var withD = mealsData.filter(function (m) { return m.domperidone.toLowerCase() === "yes"; });
+        var withoutD = mealsData.filter(function (m) { return m.domperidone.toLowerCase() === "no"; });
+        if (!withD.length && !withoutD.length) {
+          dBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No meals logged yet.</td></tr>';
+        } else {
+          var dRows = [
+            ["Nausea", avg(withD.map(function (m) { return m.nauseaAfter; })), avg(withoutD.map(function (m) { return m.nauseaAfter; }))],
+            ["Pain", avg(withD.map(function (m) { return m.painAfter; })), avg(withoutD.map(function (m) { return m.painAfter; }))],
+            ["Fullness", avg(withD.map(function (m) { return m.fullnessAfter; })), avg(withoutD.map(function (m) { return m.fullnessAfter; }))],
+            ["Bloating", avg(withD.map(function (m) { return m.bloatingAfter; })), avg(withoutD.map(function (m) { return m.bloatingAfter; }))]
+          ];
+          dBody.innerHTML = dRows.map(function (r) {
+            return "<tr><td>" + r[0] + "</td><td>" + fmt(r[1]) + "</td><td>" + fmt(r[2]) + "</td><td><strong>" + fmtDiff(r[2], r[1]) + "</strong></td></tr>";
+          }).join("");
+        }
+
+        renderMealsList();
+        renderDailyList();
+      }
+
+      function renderMealsList() {
+        var el = document.getElementById("mealsContainer");
+        if (!mealsData.length) {
+          el.innerHTML = '<p class="card-desc" style="margin:0;">No meals logged yet.</p>';
+          return;
+        }
+        el.innerHTML = "";
+        mealsData.forEach(function (m, idx) {
+          var card = document.createElement("div");
+          card.className = "entry-card";
+          var dompTag = m.domperidone.toLowerCase() === "yes"
+            ? '<span class="tag tag-yes">Domperidone: Yes</span>'
+            : (m.domperidone.toLowerCase() === "no" ? '<span class="tag tag-no">Domperidone: No</span>' : "");
+          card.innerHTML =
+            '<div class="entry-head">' +
+              '<span>' + m.date + (m.time ? " at " + m.time : "") + ' &bull; ' + (m.slot || "Meal") + '</span>' +
+              '<span style="font-size:12px;color:var(--muted);">View details &rarr;</span>' +
+            '</div>' +
+            '<div class="entry-meta">' + (m.food || "No food noted") + '</div>' +
+            '<div class="entry-scores">' +
+              dompTag +
+              '<span class="tag tag-before">Before N:' + (m.nauseaBefore !== null ? m.nauseaBefore : "-") + ' P:' + (m.painBefore !== null ? m.painBefore : "-") + ' F:' + (m.fullnessBefore !== null ? m.fullnessBefore : "-") + '</span>' +
+              '<span class="tag tag-after">After N:' + (m.nauseaAfter !== null ? m.nauseaAfter : "-") + ' P:' + (m.painAfter !== null ? m.painAfter : "-") + ' F:' + (m.fullnessAfter !== null ? m.fullnessAfter : "-") + ' B:' + (m.bloatingAfter !== null ? m.bloatingAfter : "-") + '</span>' +
+            '</div>';
+          card.addEventListener("click", function () { openMealModal(mealsData[idx]); });
+          el.appendChild(card);
+        });
+      }
+
+      function renderDailyList() {
+        var el = document.getElementById("dailyContainer");
+        if (!dailyData.length) {
+          el.innerHTML = '<p class="card-desc" style="margin:0;">No daily check-ins logged yet.</p>';
+          return;
+        }
+        el.innerHTML = "";
+        dailyData.forEach(function (d) {
+          var card = document.createElement("div");
+          card.className = "entry-card";
+          card.innerHTML =
+            '<div class="entry-head">' +
+              '<span>' + d.date + '</span>' +
+              '<span>' + (d.weight ? d.weight + " kg" : "No weight") + '</span>' +
+            '</div>' +
+            '<div class="entry-meta">Sleep: ' + (d.sleep || "-") + ' &bull; Fluids: ' + (d.fluids ? d.fluids + " mL" : "-") + ' &bull; Bowel: ' + (d.bowel || "-") + '</div>' +
+            '<div class="entry-scores">' +
+              '<span class="tag tag-before">Morning Nausea: ' + (d.baselineNausea !== null ? d.baselineNausea + "/5" : "-") + '</span>' +
+              (d.sideEffects ? '<span class="tag tag-after">Side effects: ' + d.sideEffects + '</span>' : '') +
+            '</div>';
+          card.addEventListener("click", function () { openDailyModal(d); });
+          el.appendChild(card);
+        });
+      }
+
+      function openMealModal(m) {
+        document.getElementById("modalTitle").textContent = (m.slot || "Meal") + " Details";
+        document.getElementById("modalSubtitle").textContent = m.date + (m.time ? " at " + m.time : "");
+        document.getElementById("modalBody").innerHTML =
+          '<div class="detail-grid">' +
+            '<div class="detail-box"><div class="detail-label">Domperidone Pre-Meal</div><div class="detail-val">' + (m.domperidone || "-") + '</div></div>' +
+            '<div class="detail-box"><div class="detail-label">Stayed Upright 1–2h</div><div class="detail-val">' + (m.upright || "-") + '</div></div>' +
+          '</div>' +
+          '<div class="detail-box" style="margin-bottom:14px;"><div class="detail-label">What &amp; How Much</div><div class="detail-val">' + (m.food || "Not noted") + '</div></div>' +
+          '<table class="sum-table" style="margin-bottom:14px;">' +
+            '<thead><tr><th>Symptom</th><th>Before Eating</th><th>30–60 Min After</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td>Nausea</td><td><span class="rating-pill ' + ratingClass(m.nauseaBefore) + '">' + (m.nauseaBefore !== null ? m.nauseaBefore : "-") + '</span></td><td><span class="rating-pill ' + ratingClass(m.nauseaAfter) + '">' + (m.nauseaAfter !== null ? m.nauseaAfter : "-") + '</span></td></tr>' +
+              '<tr><td>Pain</td><td><span class="rating-pill ' + ratingClass(m.painBefore) + '">' + (m.painBefore !== null ? m.painBefore : "-") + '</span></td><td><span class="rating-pill ' + ratingClass(m.painAfter) + '">' + (m.painAfter !== null ? m.painAfter : "-") + '</span></td></tr>' +
+              '<tr><td>Fullness</td><td><span class="rating-pill ' + ratingClass(m.fullnessBefore) + '">' + (m.fullnessBefore !== null ? m.fullnessBefore : "-") + '</span></td><td><span class="rating-pill ' + ratingClass(m.fullnessAfter) + '">' + (m.fullnessAfter !== null ? m.fullnessAfter : "-") + '</span></td></tr>' +
+              '<tr><td>Bloating</td><td>-</td><td><span class="rating-pill ' + ratingClass(m.bloatingAfter) + '">' + (m.bloatingAfter !== null ? m.bloatingAfter : "-") + '</span></td></tr>' +
+            '</tbody>' +
+          '</table>' +
+          '<div class="detail-box"><div class="detail-label">Notes / Reaction</div><div class="detail-val">' + (m.notes || "No notes recorded") + '</div></div>';
+        document.getElementById("detailModal").classList.add("open");
+      }
+
+      function openDailyModal(d) {
+        document.getElementById("modalTitle").textContent = "Daily Check-In Details";
+        document.getElementById("modalSubtitle").textContent = d.date;
+        document.getElementById("modalBody").innerHTML =
+          '<div class="detail-grid">' +
+            '<div class="detail-box"><div class="detail-label">Weight</div><div class="detail-val">' + (d.weight ? d.weight + " kg" : "-") + '</div></div>' +
+            '<div class="detail-box"><div class="detail-label">Morning Nausea</div><div class="detail-val">' + (d.baselineNausea !== null ? d.baselineNausea + " / 5" : "-") + '</div></div>' +
+            '<div class="detail-box"><div class="detail-label">Sleep Quality</div><div class="detail-val">' + (d.sleep || "-") + '</div></div>' +
+            '<div class="detail-box"><div class="detail-label">Fluids Kept Down</div><div class="detail-val">' + (d.fluids ? d.fluids + " mL" : "-") + '</div></div>' +
+            '<div class="detail-box"><div class="detail-label">Bowel Movement</div><div class="detail-val">' + (d.bowel || "-") + '</div></div>' +
+            '<div class="detail-box"><div class="detail-label">Side Effects</div><div class="detail-val">' + (d.sideEffects || "None noted") + '</div></div>' +
+          '</div>' +
+          '<div class="detail-box"><div class="detail-label">Daily Notes</div><div class="detail-val">' + (d.notes || "No notes recorded") + '</div></div>';
+        document.getElementById("detailModal").classList.add("open");
+      }
+
+      function fetchData() {
+        document.getElementById("statusText").textContent = "Fetching latest entries from Google Sheet…";
+        fetch(SCRIPT_URL)
+          .then(function (res) { return res.json(); })
+          .then(function (json) {
+            if (!json || (!Array.isArray(json.meals) && !Array.isArray(json.daily))) {
+              throw new Error("Missing doGet response");
+            }
+            document.getElementById("setupNotice").style.display = "none";
+            mealsData = parseMealRows(json.meals || []);
+            dailyData = parseDailyRows(json.daily || []);
+            renderSummary();
+            document.getElementById("statusText").textContent = "Connected to Google Sheet (Read-Only)";
+            document.getElementById("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
+          })
+          .catch(function () {
+            document.getElementById("statusText").textContent = "Could not load rows yet — see one-time setup below.";
+            document.getElementById("setupNotice").style.display = "block";
+          });
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", fetchData);
+      document.getElementById("modalCloseBtn").addEventListener("click", function () {
+        document.getElementById("detailModal").classList.remove("open");
+      });
+      document.getElementById("detailModal").addEventListener("click", function (e) {
+        if (e.target === this) this.classList.remove("open");
+      });
+
+      document.getElementById("tabMealsBtn").addEventListener("click", function () {
+        this.classList.add("active");
+        document.getElementById("tabDailyBtn").classList.remove("active");
+        document.getElementById("mealsContainer").style.display = "flex";
+        document.getElementById("dailyContainer").style.display = "none";
+      });
+      document.getElementById("tabDailyBtn").addEventListener("click", function () {
+        this.classList.add("active");
+        document.getElementById("tabMealsBtn").classList.remove("active");
+        document.getElementById("dailyContainer").style.display = "flex";
+        document.getElementById("mealsContainer").style.display = "none";
+      });
+
+      fetchData();
+    })();
+  </script>
+</body>
+</html>
