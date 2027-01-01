@@ -435,12 +435,23 @@
 
       function pad(n) { return n < 10 ? "0" + n : String(n); }
 
-      // Formats a date (and optional separate time string) as: ddd-mmm-yy, hh:mm (or hh:ss if requested)
+      function getDateSortKey(val) {
+        if (!val) return 0;
+        var d = new Date(val);
+        if (isNaN(d.getTime())) return 0;
+        return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      }
+
+      function getSlotNumber(slotStr) {
+        if (!slotStr) return 0;
+        var m = String(slotStr).match(/^\s*(\d+)/);
+        return m ? Number(m[1]) : 0;
+      }
+
       function formatDateTime(dateVal, timeVal) {
         if (!dateVal && !timeVal) return "";
         var d = null;
 
-        // If dateVal is already an ISO timestamp like "2026-12-30T07:08:06.508Z" or date string "2026-12-30"
         if (dateVal) {
           var s = String(dateVal).trim();
           var parsed = new Date(s);
@@ -449,27 +460,23 @@
           }
         }
 
-        // If we have a separate timeVal from Google Sheets (often "1899-12-30T08:30:00.000Z" or "08:30" or "08:30:15")
-        var hh = null, mm = null, ss = null;
+        var hh = null, mm = null;
         if (timeVal) {
           var ts = String(timeVal).trim();
           var hmMatch = ts.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
           if (hmMatch) {
             hh = pad(Number(hmMatch[1]));
             mm = pad(Number(hmMatch[2]));
-            ss = hmMatch[3] ? pad(Number(hmMatch[3])) : "00";
           } else {
             var td = new Date(ts);
             if (!isNaN(td.getTime())) {
               hh = pad(td.getHours());
               mm = pad(td.getMinutes());
-              ss = pad(td.getSeconds());
             }
           }
         } else if (d) {
           hh = pad(d.getHours());
           mm = pad(d.getMinutes());
-          ss = pad(d.getSeconds());
         }
 
         if (!d) return String(dateVal || "") + (timeVal ? ", " + String(timeVal) : "");
@@ -486,7 +493,6 @@
         return datePart;
       }
 
-      // Format strictly as ddd-mmm-yy, hh:mm for timestamps where both exist in one value
       function formatTimestamp(val) {
         if (!val) return "";
         var d = new Date(val);
@@ -547,7 +553,13 @@
             notes: String(r[14] || "")
           });
         }
-        return out.reverse();
+        // Sort newest date first, then highest meal slot number first (e.g., 6. Evening -> 1. Morning)
+        out.sort(function (a, b) {
+          var dateDiff = getDateSortKey(b.date) - getDateSortKey(a.date);
+          if (dateDiff !== 0) return dateDiff;
+          return getSlotNumber(b.slot) - getSlotNumber(a.slot);
+        });
+        return out;
       }
 
       function parseDailyRows(rows) {
