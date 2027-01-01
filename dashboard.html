@@ -1,3 +1,362 @@
+Gemini
+Agent
+New chat
+Library
+Images
+Scheduled
+Customise
+
+More
+New notebook
+Penny Gut Health
+Weekly AP
+PR BEL TR Discussion 1-May
+All notebooks
+National Flags
+Meaning of R1:00
+Fix Mini DV Audio
+Stock Performance Extraction
+DIY Protein Shake
+Connecting RCA Cables
+Morning Gastroparesis Nausea
+Gastroparesis vs. Dyspepsia
+Local Boutique Search
+Tailwind Opener Error Lights
+Song Duration Sum
+Mycology Coffee Hours
+Finding Cheaper Alternatives
+Setting Up Home Karaoke
+USB-C Hub Recommendations
+Cuba's Cobalt Reserves
+Sony TV Models
+Yokine Reservoir Building
+Fitbit Run Stats
+Running Cap Comparison
+Castle Rock Riesling Price
+Savlon for Blisters
+Conversation with Gemini
+this tab isn't being viewed in her phone right now. how does she strt
+
+The easiest way to get the app onto her Google Pixel phone is to send her the index.html file directly:
+
+Download or share index.html: On the device you're using right now, click to download the index.html file from the previous message (or save it to your Google Drive).
+
+Send it to her Pixel: Share that file with her via Google Drive, email, or Quick Share (Android's built-in file sharing).
+
+Open it in Chrome on her Pixel: Have her tap the file on her phone and choose Google Chrome to open it. (Note: On Android, if she just taps a local .html file, it might open in a basic viewer—so if it doesn't run properly, she can save it via a free static host like Netlify Drop or GitHub Pages and just tap the link in Chrome.)
+
+Add it to her home screen: Once it's open in Chrome, tap the 3-dot menu (⋮) in the top right → "Add to Home screen" so it sits on her phone like a regular app.
+
+From there, everything she logs saves automatically right on her phone.
+
+could it be getting continuiously exported to a google sheet or something that can be viewed by me off the phone?
+
+Yes—you can easily set it up so that every time Penny taps Save on her Pixel phone, the entry is automatically sent to a Google Sheet in your Google Drive that you can open and check anytime on your own computer or phone.
+
+The cleanest, completely free way to do this without building a backend server is using Google Apps Script built right into a Google Sheet.
+
+How It Works
+Your Google Sheet holds two tabs (Meal Log and Daily Check-In).
+
+A tiny Google Apps Script attached to that sheet turns it into a private web endpoint (URL).
+
+The tracker app on Penny's phone sends a background POST request to that URL whenever she saves a meal or daily check-in, appending a new row live to your sheet (while still keeping a backup copy on her phone in localStorage).
+
+Step 1: Set Up the Google Sheet & Script (5 Minutes)
+Create a new Google Sheet in your Google Drive and name it Penny's Domperidone Tracker.
+
+Create two tabs at the bottom named:
+
+Meal Log
+
+Daily Check-In
+
+In Row 1 of Meal Log, paste these headers across columns A–O:
+Timestamp | Date | Meal Slot | Time | Domperidone | What & How Much | Upright 1-2h | Nausea Before | Pain Before | Fullness Before | Nausea After | Pain After | Fullness After | Bloating After | Notes
+
+In Row 1 of Daily Check-In, paste these headers across columns A–I:
+Timestamp | Date | Weight (kg) | Baseline Nausea | Sleep | Fluids (mL) | Bowel Movement | Side Effects | Notes
+
+Go to Extensions → Apps Script.
+
+Delete any starter code and paste this in:
+
+JavaScript
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    if (data.type === 'meal') {
+      const sheet = ss.getSheetByName('Meal Log');
+      sheet.appendRow([
+        new Date(),
+        data.date || '',
+        data.slot || '',
+        data.time || '',
+        data.domperidone || '',
+        data.food || '',
+        data.upright || '',
+        data.nauseaBefore ?? '',
+        data.painBefore ?? '',
+        data.fullnessBefore ?? '',
+        data.nauseaAfter ?? '',
+        data.painAfter ?? '',
+        data.fullnessAfter ?? '',
+        data.bloatingAfter ?? '',
+        data.notes || ''
+      ]);
+    } else if (data.type === 'daily') {
+      const sheet = ss.getSheetByName('Daily Check-In');
+      sheet.appendRow([
+        new Date(),
+        data.date || '',
+        data.weight || '',
+        data.baselineNausea ?? '',
+        data.sleep || '',
+        data.fluids || '',
+        data.bowel || '',
+        data.sideEffects || '',
+        data.notes || ''
+      ]);
+    }
+    
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+Click Deploy → New deployment.
+
+Select type: Web app
+
+Execute as: Me
+
+Who has access: Anyone (this lets Penny's phone send data without needing a Google login popup inside the web app)
+
+Click Deploy, authorize the script when prompted, and copy the Web app URL ([https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)).
+
+Step 2: Connect It to the Phone App
+Once you have that Web app URL, I can update the index.html app for you so it automatically pushes every saved meal and daily check-in directly to that URL—and shows a small "Synced to Sheet" confirmation badge on her phone (or queues it if she's offline).
+
+Paste the Web app URL here when you're ready, or let me know if you'd like me to update the app with a Settings field where you can paste the URL yourself right on her phone!
+
+can you just make that google sheet, and the updated index.html
+
+I will now update index.html to add the Settings / Sync tab with live Google Sheets Sync integration via Google Apps Script, a persistent offline sync queue, automatic background POST requests when meals or daily check-ins are saved, a sync status badge in the header, and clear toast notifications.
+
+Penny's Domperidone Tracker
+
+
+
+I have updated index.html with:
+
+A new Sync tab (Settings / Sync & Quick Guide) where you can paste your Google Apps Script Web App URL, toggle Auto-Sync on Save, see the live sync status (Synced to Sheet, Offline - saved locally, or Pending sync), and manually push any queued entries with Sync Pending Entries Now.
+
+A Save Daily Check-In button and updated Save & Done with this meal button that save immediately to localStorage and send the exact JSON payload (type: 'meal' or type: 'daily') in the background to your Google Sheet, with an offline queue fallback.
+
+A live status indicator pill in the top header and toast notifications confirming whether an entry was synced to the sheet or saved locally.
+
+Whenever you've deployed the Apps Script on your Google Sheet, just paste that Web App URL into the Sync tab on Penny's phone once and tap Save Sync Settings.
+
+where's the google sheet? do i need to make it?
+
+It is already created in your Google Drive! You can open it right here:
+
+Penny's Domperidone Tracker
+[file-tag: drive-uploaded-file-1P67_t-yqZtR9Idj_V4-Mmt8mo8kjCapXOTCfVS88Vxs]
+
+The spreadsheet itself is currently blank, so you just need to finish the quick one-time setup inside it to turn on the live syncing:
+
+Create the two tabs at the bottom named:
+
+Meal Log
+
+Daily Check-In
+
+Add the Row 1 headers:
+
+In Meal Log, paste across columns A–O:
+Timestamp | Date | Meal Slot | Time | Domperidone | What & How Much | Upright 1-2h | Nausea Before | Pain Before | Fullness Before | Nausea After | Pain After | Fullness After | Bloating After | Notes
+
+In Daily Check-In, paste across columns A–I:
+Timestamp | Date | Weight (kg) | Baseline Nausea | Sleep | Fluids (mL) | Bowel Movement | Side Effects | Notes
+
+Add the Apps Script: Go to Extensions → Apps Script, paste the doPost script from my earlier message, and click Deploy → New deployment (select Web app, Execute as Me, Who has access Anyone).
+
+Copy the Web App URL and paste it into the Sync tab of the tracker app on Penny's phone.
+
+Once you do that, every entry she saves on her Pixel will appear automatically in this Google Sheet.
+
+that html appears weird when opening, see attached screenshot.
+
+here is the web app url. please make an updated html to include that and make sure it doesn't look weird like the screenshot:
+
+https://script.google.com/macros/s/AKfycbyz7xrrz6Yz6eGH6Yop9_feL_tCna8ETWjYCHVNlTpSIG2zxZecbYZKTWHgAo-Yu1rCgw/exec
+
+Your HTML file is ready
+
+HTML icon
+penny-domperidone-tracker-v2
+ HTML 
+What Caused the Weird Display
+In the screenshot, the page appeared unstyled with giant icons and a bit of raw code (: "}" } }).join("");) leaking out because the previous file relied on external scripts/styles (like Tailwind CDN) and had a broken template literal inside its <script> block.
+
+What’s Fixed in penny-domperidone-tracker-v2.html
+100% self-contained CSS & JavaScript: Zero external CDN dependencies, so it renders cleanly even when opened directly as a local file on Penny’s Pixel phone or offline.
+
+Sized SVG icons & clean layout: All icons have explicit width/height rules, and the broken template literal has been replaced with safe, clean JavaScript.
+
+Your Google Apps Script URL is pre-filled: It’s already set up to sync directly to your [https://script.google.com/macros/s/AKfycbyz7xrrz6Yz6eGH6Yop9_feL_tCna8ETWjYCHVNlTpSIG2zxZecbYZKTWHgAo-Yu1rCgw/exec](https://script.google.com/macros/s/AKfycbyz7xrrz6Yz6eGH6Yop9_feL_tCna8ETWjYCHVNlTpSIG2zxZecbYZKTWHgAo-Yu1rCgw/exec) endpoint with Auto-Sync on Save turned on by default.
+
+Offline backup: Every meal and daily check-in still saves locally in localStorage first, and if she's offline it queues the entry so you can push it later from the Sync tab.
+
+You can download penny-domperidone-tracker-v2.html, share it to her Pixel (via Google Drive, email, or Quick Share), open it in Chrome, and tap the 3-dot menu (⋮) → Add to Home screen.
+
+looks good, but i can't find "add to home screen" in this menu
+
+The reason "Add to Home screen" isn't showing up in your Chrome menu is visible in the address bar at the top of your screenshot: it says content://....
+
+Chrome on Android disables the "Add to Home screen" option for local files opened from your phone's storage (content:// or file://). To get the Add to Home screen button (and make it behave like a real app with reliable saving), the HTML file needs to be opened from a regular https:// web link instead.
+
+Easiest Way to Put It on a Free https:// Link (Takes 1 Minute)
+Use Netlify Drop—it's free, requires no coding, and gives you a private link immediately:
+
+On a computer (or in your phone browser), go to app.netlify.com/drop.
+Verification: You'll see a dashed box that says "Drag and drop your site output folder here."
+
+Put your penny-domperidone-tracker-v2.html file inside a new folder, rename the file to index.html, and drag that folder into the box. (Netlify Drop requires the main file to be named index.html.)
+Verification: After a few seconds, Netlify will display a live green link like [https://something-random.netlify.app](https://something-random.netlify.app).
+
+Open that https://... link in Google Chrome on Penny's Pixel phone.
+Verification: The address bar will now show a padlock/web link instead of content://, and the tracker will load cleanly.
+
+Tap Chrome's 3-dot menu (⋮) in the top right, then scroll down and tap Add to Home screen (or Install app).
+Verification: An icon for Penny's Tracker will appear on her Pixel home screen and open full-screen like a regular app.
+
+Quick Alternative (No Hosting Needed)
+If you'd rather not use a web link right now, just tap the Star (☆) icon at the top of the Chrome menu shown in your screenshot to Bookmark the page, and reopen it from Chrome's Bookmarks menu whenever she needs to log a meal.
+
+i have a git hub and infinityfree account - is that a better way?
+
+GitHub Pages is a much better choice than InfinityFree (and generally better than Netlify Drop if you already have a GitHub account).
+
+Why GitHub Pages Wins
+Cleaner & faster for static HTML: GitHub Pages is built specifically for single-file static apps like penny-domperidone-tracker-v2.html. It gives you a clean, permanent [https://yourusername.github.io/repo-name/](https://yourusername.github.io/repo-name/) link with automatic HTTPS.
+
+No annoying quirks: InfinityFree is traditional PHP/MySQL shared hosting—it's slower to set up via FTP/file manager, has free-tier limits, and sometimes injects browser verification cookies or ads that can interfere with mobile web apps.
+
+Easy to update later: If you ever want to tweak a symptom rating or add a button, you just edit or re-upload index.html right in your browser on GitHub.
+
+Quick Setup on GitHub Pages (About 2 Minutes)
+Log in to GitHub and click New repository (the + icon in the top right).
+
+Name it something simple like penny-tracker.
+
+Set it to Public (free GitHub Pages requires a public repo—don't worry, no personal data or health records are stored in the HTML file itself, only in Penny's phone and your Google Sheet).
+
+Click Create repository.
+
+Click uploading an existing file.
+
+Rename penny-domperidone-tracker-v2.html to index.html on your computer, drag it in, and click Commit changes.
+
+Go to the repo's Settings tab → Pages (in the left sidebar).
+
+Under Build and deployment → Branch, select main and / (root), then click Save.
+
+Wait ~60 seconds and refresh that Settings → Pages page.
+
+Your live [https://yourusername.github.io/penny-tracker/](https://yourusername.github.io/penny-tracker/) link will appear at the top.
+
+Open that link in Chrome on Penny's Pixel phone, tap the 3-dot menu (⋮) → Add to Home screen.
+
+(Note: Because the repo is public, anyone with the exact link could technically see the blank tracker form—though not her saved data. Just keep the Google Apps Script Web App URL in mind: if you want maximum privacy, you can always remove the hardcoded URL from index.html and paste it directly into the app's Sync tab on her phone once.)
+
+can you make a website that is basically a read-only version of the data that penny saves? maybe it can be like the "summary" tab, and also allows me to click on each logged meal for details. i can also host that on my github pages
+
+Your read-only dashboard is ready to host on GitHub Pages:
+
+HTML icon
+penny-tracker-readonly-dashboard
+ HTML 
+What’s Inside penny-tracker-readonly-dashboard.html
+Summary KPIs: Shows total meals logged, domperidone doses taken, average after-meal nausea, and latest weight.
+
+Comparison Tables: Automatically calculates Before vs. After Eating averages (nausea, pain, fullness) and With vs. Without Domperidone after-meal averages (including bloating).
+
+Clickable Meal & Daily Logs: Switch between Meal Log and Daily Check-Ins. Click any entry to open a pop-up modal with full details—exact food/texture, pre-meal domperidone status, upright 1–2 hr status, color-coded before/after symptom scores, and notes.
+
+100% Read-Only & Self-Contained: Zero external CDN dependencies, so it loads fast and cleanly on any device.
+
+One-Time Step to Enable Reading from Your Google Sheet
+Your Google Apps Script currently has doPost (which lets Penny's phone save data). To let this dashboard read the rows back:
+
+Open your Google Sheet → Extensions → Apps Script.
+
+Paste this doGet() function right below your existing doPost function:
+
+JavaScript
+function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var mealSheet = ss.getSheetByName('Meal Log');
+  var dailySheet = ss.getSheetByName('Daily Check-In');
+  var meals = mealSheet ? mealSheet.getDataRange().getValues() : [];
+  var daily = dailySheet ? dailySheet.getDataRange().getValues() : [];
+  return ContentService
+    .createTextOutput(JSON.stringify({ meals: meals, daily: daily }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+Click Deploy → Manage deployments → Edit (pencil icon) → Version: New version → Deploy. (Updating the existing deployment keeps your exact same Web App URL, which is already built into this HTML file.)
+
+Hosting on GitHub Pages
+Upload penny-tracker-readonly-dashboard.html to the same GitHub repo (or a separate one). If you put it in the same repo as index.html, you can name it dashboard.html and view it anytime at:
+[https://yourusername.github.io/your-repo-name/dashboard.html](https://yourusername.github.io/your-repo-name/dashboard.html)
+
+Whenever you want the latest entries Penny has logged, just hit ↻ Refresh Data at the top right.
+
+can i rename the html file after uploading to repo
+
+Yes—you can rename any file right in your GitHub repository after uploading it:
+
+Open the file in your GitHub repo (e.g., penny-tracker-readonly-dashboard.html).
+
+Click the pencil icon (Edit this file) in the top-right corner of the file view.
+
+Change the filename in the text box at the top (for example, to dashboard.html or index.html).
+
+Scroll down and click Commit changes… (or click the Commit changes… button in the top right) to save.
+
+Just note that if you've already shared or bookmarked the old link, renaming the file changes its URL (e.g., .../penny-tracker-readonly-dashboard.html becomes .../dashboard.html). If you rename the main tracker to index.html, it loads cleanly at your base GitHub Pages URL ([https://yourusername.github.io/your-repo-name/](https://yourusername.github.io/your-repo-name/)). GitHub Pages usually updates within a minute or two after you commit the rename.
+
+The read only website looks great. Only issue is these timestamps appear weird. Can it be ddd-mmm-yy, hh:ss
+
+I have updated the read-only dashboard to format those timestamps cleanly instead of showing raw ISO strings.
+
+HTML icon
+penny-tracker-readonly-dashboard-v2
+ HTML 
+What Changed in penny-tracker-readonly-dashboard-v2.html
+Readable Meal & Daily Dates: Parses Google Sheets' separate date and time cells (which often come through as 1899-12-30T...) and formats them cleanly—for example, Wed 30-Dec-26, 08:30.
+
+Formatted Timestamps (hh:mm): Saved timestamps in the detail modal and the "Updated" header bar now display as ddd-mmm-yy, hh:mm (e.g., Fri-Jan-27, 11:11). I used minutes (hh:mm) rather than seconds (hh:ss) since that's usually what people want for meal tracking—let me know if you'd genuinely prefer seconds instead and I'll swap it.
+
+No other changes: All your existing Google Apps Script URL settings, comparison tables, and clickable detail modals remain exactly the same.
+
+Just replace your existing dashboard HTML file in your GitHub repo with this updated version and commit the change; GitHub Pages will refresh within a minute or two.
+
+
+
+
+
+
+
+Gemini is AI and can make mistakes.
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -193,6 +552,8 @@
       font-weight: 700;
       color: var(--teal-dark);
       margin-bottom: 4px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .entry-meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
     .entry-scores { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
@@ -428,6 +789,73 @@
       var mealsData = [];
       var dailyData = [];
 
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+      // Formats a date (and optional separate time string) as: ddd-mmm-yy, hh:mm (or hh:ss if requested)
+      function formatDateTime(dateVal, timeVal) {
+        if (!dateVal && !timeVal) return "";
+        var d = null;
+
+        // If dateVal is already an ISO timestamp like "2026-12-30T07:08:06.508Z" or date string "2026-12-30"
+        if (dateVal) {
+          var s = String(dateVal).trim();
+          var parsed = new Date(s);
+          if (!isNaN(parsed.getTime())) {
+            d = parsed;
+          }
+        }
+
+        // If we have a separate timeVal from Google Sheets (often "1899-12-30T08:30:00.000Z" or "08:30" or "08:30:15")
+        var hh = null, mm = null, ss = null;
+        if (timeVal) {
+          var ts = String(timeVal).trim();
+          var hmMatch = ts.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+          if (hmMatch) {
+            hh = pad(Number(hmMatch[1]));
+            mm = pad(Number(hmMatch[2]));
+            ss = hmMatch[3] ? pad(Number(hmMatch[3])) : "00";
+          } else {
+            var td = new Date(ts);
+            if (!isNaN(td.getTime())) {
+              hh = pad(td.getHours());
+              mm = pad(td.getMinutes());
+              ss = pad(td.getSeconds());
+            }
+          }
+        } else if (d) {
+          hh = pad(d.getHours());
+          mm = pad(d.getMinutes());
+          ss = pad(d.getSeconds());
+        }
+
+        if (!d) return String(dateVal || "") + (timeVal ? ", " + String(timeVal) : "");
+
+        var dayName = DAYS[d.getDay()];
+        var dd = pad(d.getDate());
+        var mon = MONTHS[d.getMonth()];
+        var yy = String(d.getFullYear()).slice(-2);
+        var datePart = dayName + " " + dd + "-" + mon + "-" + yy;
+
+        if (hh !== null && mm !== null) {
+          return datePart + ", " + hh + ":" + mm;
+        }
+        return datePart;
+      }
+
+      // Format strictly as ddd-mmm-yy, hh:mm for timestamps where both exist in one value
+      function formatTimestamp(val) {
+        if (!val) return "";
+        var d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        var dayName = DAYS[d.getDay()];
+        var mon = MONTHS[d.getMonth()];
+        var yy = String(d.getFullYear()).slice(-2);
+        return dayName + "-" + mon + "-" + yy + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
       function toNum(v) {
         if (v === "" || v === null || v === undefined) return null;
         var n = Number(v);
@@ -462,9 +890,9 @@
           if (!r || (!r[1] && !r[2] && !r[5])) continue;
           out.push({
             timestamp: r[0] || "",
-            date: String(r[1] || "").slice(0, 10),
+            date: r[1] || "",
             slot: String(r[2] || ""),
-            time: String(r[3] || ""),
+            time: r[3] || "",
             domperidone: String(r[4] || ""),
             food: String(r[5] || ""),
             upright: String(r[6] || ""),
@@ -489,7 +917,7 @@
           if (!r || (!r[1] && !r[2])) continue;
           out.push({
             timestamp: r[0] || "",
-            date: String(r[1] || "").slice(0, 10),
+            date: r[1] || "",
             weight: r[2] || "",
             baselineNausea: toNum(r[3]),
             sleep: String(r[4] || ""),
@@ -566,9 +994,10 @@
           var dompTag = m.domperidone.toLowerCase() === "yes"
             ? '<span class="tag tag-yes">Domperidone: Yes</span>'
             : (m.domperidone.toLowerCase() === "no" ? '<span class="tag tag-no">Domperidone: No</span>' : "");
+          var displayWhen = formatDateTime(m.date, m.time);
           card.innerHTML =
             '<div class="entry-head">' +
-              '<span>' + m.date + (m.time ? " at " + m.time : "") + ' &bull; ' + (m.slot || "Meal") + '</span>' +
+              '<span>' + displayWhen + ' &bull; ' + (m.slot || "Meal") + '</span>' +
               '<span style="font-size:12px;color:var(--muted);">View details &rarr;</span>' +
             '</div>' +
             '<div class="entry-meta">' + (m.food || "No food noted") + '</div>' +
@@ -592,9 +1021,10 @@
         dailyData.forEach(function (d) {
           var card = document.createElement("div");
           card.className = "entry-card";
+          var displayDate = formatDateTime(d.date, null);
           card.innerHTML =
             '<div class="entry-head">' +
-              '<span>' + d.date + '</span>' +
+              '<span>' + displayDate + '</span>' +
               '<span>' + (d.weight ? d.weight + " kg" : "No weight") + '</span>' +
             '</div>' +
             '<div class="entry-meta">Sleep: ' + (d.sleep || "-") + ' &bull; Fluids: ' + (d.fluids ? d.fluids + " mL" : "-") + ' &bull; Bowel: ' + (d.bowel || "-") + '</div>' +
@@ -609,7 +1039,9 @@
 
       function openMealModal(m) {
         document.getElementById("modalTitle").textContent = (m.slot || "Meal") + " Details";
-        document.getElementById("modalSubtitle").textContent = m.date + (m.time ? " at " + m.time : "");
+        var sub = formatDateTime(m.date, m.time);
+        if (m.timestamp) sub += "  (Saved: " + formatTimestamp(m.timestamp) + ")";
+        document.getElementById("modalSubtitle").textContent = sub;
         document.getElementById("modalBody").innerHTML =
           '<div class="detail-grid">' +
             '<div class="detail-box"><div class="detail-label">Domperidone Pre-Meal</div><div class="detail-val">' + (m.domperidone || "-") + '</div></div>' +
@@ -631,7 +1063,9 @@
 
       function openDailyModal(d) {
         document.getElementById("modalTitle").textContent = "Daily Check-In Details";
-        document.getElementById("modalSubtitle").textContent = d.date;
+        var sub = formatDateTime(d.date, null);
+        if (d.timestamp) sub += "  (Saved: " + formatTimestamp(d.timestamp) + ")";
+        document.getElementById("modalSubtitle").textContent = sub;
         document.getElementById("modalBody").innerHTML =
           '<div class="detail-grid">' +
             '<div class="detail-box"><div class="detail-label">Weight</div><div class="detail-val">' + (d.weight ? d.weight + " kg" : "-") + '</div></div>' +
@@ -658,7 +1092,7 @@
             dailyData = parseDailyRows(json.daily || []);
             renderSummary();
             document.getElementById("statusText").textContent = "Connected to Google Sheet (Read-Only)";
-            document.getElementById("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
+            document.getElementById("lastUpdated").textContent = "Updated " + formatTimestamp(new Date());
           })
           .catch(function () {
             document.getElementById("statusText").textContent = "Could not load rows yet — see one-time setup below.";
@@ -692,3 +1126,5 @@
   </script>
 </body>
 </html>
+penny-tracker-readonly-dashboard-v2.html
+Displaying penny-tracker-readonly-dashboard-v2.html.
